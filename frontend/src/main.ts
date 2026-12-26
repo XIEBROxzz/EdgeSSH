@@ -2436,6 +2436,19 @@ async function initialize(): Promise<void> {
     },
   });
   await dashboard.start();
+  // 深链：?connect=<已存主机名> 加载列表后按名选中并自动连接（Access 登录墙之后）。
+  const connectName = new URLSearchParams(location.search).get('connect')
+    ?? new URLSearchParams(location.hash.replace(/^#/, '')).get('connect');
+  if (connectName) {
+    const target = profiles.find((host) => host.name === connectName);
+    if (target) {
+      dashboard.openWorkspace();
+      await applyProfile(target);
+      await connect();
+    } else {
+      toast(bilingual(`未找到主机「${connectName}」`, `Host "${connectName}" not found`), 'error');
+    }
+  }
 }
 
 void initialize().catch((error) => {
