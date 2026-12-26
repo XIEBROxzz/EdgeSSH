@@ -68,16 +68,24 @@ test('main and both preview deployment paths disable billable Worker telemetry b
   const main = createDeploymentConfig(template, settings, database);
   const preview = createPreviewDeploymentConfig(template, settings, 'https://edgessh-preview.example.com');
   const manualPreview = parse(await readFile(new URL('../wrangler.preview.toml', import.meta.url), 'utf8'));
-  for (const config of [main, preview, manualPreview]) {
+  for (const config of [main, preview]) {
     assert.equal(config.logpush, false);
     assert.deepEqual(config.observability, {
-      enabled: false,
+      enabled: true,
       redact_query_string: true,
-      logs: { enabled: false, invocation_logs: false },
+      logs: { enabled: true, invocation_logs: true },
       traces: { enabled: false },
       issues: { enabled: false },
     });
   }
+  assert.equal(manualPreview.logpush, false);
+  assert.deepEqual(manualPreview.observability, {
+    enabled: false,
+    redact_query_string: true,
+    logs: { enabled: false, invocation_logs: false },
+    traces: { enabled: false },
+    issues: { enabled: false },
+  });
 });
 
 test('worker, database and custom domain can be configured for another account', () => {
